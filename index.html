@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="복음암기">
+<meta name="theme-color" content="#c9a84c">
+<title>복음 암기 앱</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8d08a;
+    --cream: #fdf6e3;
+    --dark: #1a1208;
+    --brown: #3d2b1f;
+    --brown-mid: #6b4c35;
+    --parchment: #f5e6c8;
+    --red: #8b1a1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Nanum Gothic', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(139,26,26,0.08) 0%, transparent 60%),
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 2px,
+        rgba(201,168,76,0.02) 2px,
+        rgba(201,168,76,0.02) 4px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    margin-bottom: 32px;
+  }
+
+  .header-cross {
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 8px;
+    margin-bottom: 12px;
+    opacity: 0.8;
+  }
+
+  header h1 {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(22px, 5vw, 34px);
+    font-weight: 800;
+    color: var(--gold-light);
+    letter-spacing: 4px;
+    text-shadow: 0 0 40px rgba(201,168,76,0.4);
+  }
+
+  header p {
+    margin-top: 8px;
+    color: rgba(253,246,227,0.5);
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+
+  /* Mode tabs */
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    background: rgba(0,0,0,0.3);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid rgba(201,168,76,0.2);
+  }
+
+  .mode-tab {
+    flex: 1;
+    padding: 10px 6px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(253,246,227,0.5);
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 1px;
+  }
+
+  .mode-tab.active {
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    color: var(--dark);
+    font-weight: 700;
+    box-shadow: 0 2px 12px rgba(201,168,76,0.3);
+  }
+
+  /* Section nav */
+  .section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .section-btn {
+    padding: 8px 16px;
+    border: 1px solid rgba(201,168,76,0.35);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--gold-light);
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .section-btn:hover { background: rgba(201,168,76,0.1); }
+  .section-btn.active {
+    background: rgba(201,168,76,0.2);
+    border-color: var(--gold);
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* Section card */
+  .section-card {
+    background: rgba(253,246,227,0.04);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--gold), transparent);
+  }
+
+  .section-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 6px;
+    letter-spacing: 2px;
+  }
+
+  .section-subtitle {
+    font-size: 13px;
+    color: rgba(253,246,227,0.5);
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+  }
+
+  /* Points */
+  .point {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    border-left: 3px solid var(--gold);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .point-num {
+    color: var(--gold);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+
+  /* Bible verse */
+  .bible-verse {
+    margin: 16px 0;
+    padding: 14px 18px;
+    background: rgba(139,26,26,0.15);
+    border: 1px solid rgba(139,26,26,0.35);
+    border-radius: 8px;
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #f0d0a0;
+    position: relative;
+  }
+
+  .bible-verse::before {
+    content: '✝';
+    position: absolute;
+    top: 10px; right: 14px;
+    color: rgba(201,168,76,0.4);
+    font-size: 16px;
+  }
+
+  .verse-ref {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--gold);
+    text-align: right;
+    font-style: italic;
+  }
+
+  /* Illustration */
+  .illustration {
+    margin: 14px 0;
+    padding: 14px 18px;
+    background: rgba(61,43,31,0.4);
+    border-radius: 8px;
+    border: 1px solid rgba(107,76,53,0.4);
+    font-size: 14px;
+    line-height: 1.8;
+    color: rgba(253,246,227,0.75);
+  }
+
+  .illus-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* ===== FLASHCARD MODE ===== */
+  #mode-flashcard { display: none; }
+
+  .flashcard-wrap {
+    perspective: 1200px;
+    height: 280px;
+    margin-bottom: 24px;
+    cursor: pointer;
+  }
+
+  .flashcard {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .card-front {
+    background: linear-gradient(135deg, #1e1508 0%, #2d1f0e 100%);
+    border: 1px solid rgba(201,168,76,0.4);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  }
+
+  .card-back {
+    background: linear-gradient(135deg, #1a0808 0%, #2d1408 100%);
+    border: 1px solid rgba(139,26,26,0.5);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    transform: rotateY(180deg);
+  }
+
+  .card-category {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .card-question {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(16px, 3.5vw, 22px);
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--cream);
+  }
+
+  .card-hint {
+    margin-top: 16px;
+    font-size: 12px;
+    color: rgba(253,246,227,0.3);
+    letter-spacing: 1px;
+  }
+
+  .card-answer {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(14px, 3vw, 18px);
+    line-height: 1.7;
+    color: #f0d0a0;
+  }
+
+  /* flashcard controls */
+  .fc-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .fc-btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1px solid;
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .fc-btn-prev {
+    border-color: rgba(201,168,76,0.4);
+    background: transparent;
+    color: var(--gold-light);
+  }
+
+  .fc-btn-flip {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    color: var(--dark);
+    flex: 1;
+    max-width: 180px;
+  }
+
+  .fc-btn-next {
+    border-color: rgba(201,168,76,0.4);
+    background: transparent;
+    color: var(--gold-light);
+  }
+
+  .fc-btn:hover { opacity: 0.8; transform: translateY(-1px); }
+
+  .fc-progress {
+    text-align: center;
+    font-size: 13px;
+    color: rgba(253,246,227,0.4);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .fc-progress-bar {
+    width: 100%;
+    height: 3px;
+    background: rgba(201,168,76,0.15);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .fc-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), #e8d08a);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* ===== QUIZ MODE ===== */
+  #mode-quiz { display: none; }
+
+  .quiz-question {
+    background: rgba(253,246,227,0.04);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 14px;
+    padding: 24px 20px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-q-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .quiz-q-text {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(15px, 3vw, 19px);
+    line-height: 1.7;
+    color: var(--cream);
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-option {
+    padding: 14px 18px;
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.2);
+    color: rgba(253,246,227,0.8);
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    line-height: 1.5;
+  }
+
+  .quiz-option:hover:not(:disabled) {
+    background: rgba(201,168,76,0.1);
+    border-color: var(--gold);
+    color: var(--cream);
+    transform: translateX(4px);
+  }
+
+  .quiz-option.correct {
+    background: rgba(40,100,40,0.3);
+    border-color: #4caf50;
+    color: #a8f0a8;
+  }
+
+  .quiz-option.wrong {
+    background: rgba(139,26,26,0.3);
+    border-color: var(--red);
+    color: #f0a0a0;
+  }
+
+  .quiz-feedback {
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .quiz-feedback.correct {
+    background: rgba(40,100,40,0.2);
+    border: 1px solid rgba(76,175,80,0.4);
+    color: #a8f0a8;
+    display: block;
+  }
+
+  .quiz-feedback.wrong {
+    background: rgba(139,26,26,0.2);
+    border: 1px solid rgba(139,26,26,0.4);
+    color: #f0a0a0;
+    display: block;
+  }
+
+  .quiz-score {
+    text-align: center;
+    padding: 20px;
+    font-size: 15px;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+  }
+
+  .quiz-score-num {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--gold);
+    display: block;
+    text-shadow: 0 0 30px rgba(201,168,76,0.5);
+  }
+
+  .btn-next-q {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    border: none;
+    border-radius: 10px;
+    color: var(--dark);
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .btn-next-q:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  /* ===== BLANK FILL MODE ===== */
+  #mode-blank { display: none; }
+
+  .blank-sentence {
+    background: rgba(253,246,227,0.04);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 14px;
+    padding: 24px 20px;
+    margin-bottom: 20px;
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: clamp(14px, 2.8vw, 18px);
+    line-height: 2;
+  }
+
+  .blank-input {
+    display: inline-block;
+    min-width: 80px;
+    border: none;
+    border-bottom: 2px solid var(--gold);
+    background: transparent;
+    color: var(--gold-light);
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: inherit;
+    text-align: center;
+    outline: none;
+    padding: 0 4px;
+    transition: border-color 0.2s;
+  }
+
+  .blank-input:focus { border-color: #e8d08a; }
+  .blank-input.correct { border-color: #4caf50; color: #a8f0a8; }
+  .blank-input.wrong { border-color: var(--red); color: #f0a0a0; }
+
+  .blank-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .blank-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid;
+    font-family: 'Nanum Gothic', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .blank-btn-check {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    color: var(--dark);
+  }
+
+  .blank-btn-hint {
+    border-color: rgba(201,168,76,0.4);
+    background: transparent;
+    color: var(--gold-light);
+  }
+
+  .blank-btn-next {
+    border-color: rgba(201,168,76,0.4);
+    background: transparent;
+    color: var(--gold-light);
+  }
+
+  .blank-result {
+    text-align: center;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .fc-controls { flex-wrap: wrap; }
+    .fc-btn-prev, .fc-btn-next { flex: 1; }
+    .fc-btn-flip { order: -1; width: 100%; max-width: 100%; }
+  }
+
+  /* Scroll top btn */
+  .scroll-top {
+    position: fixed;
+    bottom: 24px; right: 20px;
+    width: 44px; height: 44px;
+    background: rgba(201,168,76,0.2);
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 50%;
+    color: var(--gold);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    z-index: 99;
+  }
+  .scroll-top:hover { background: rgba(201,168,76,0.35); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-cross">✦ ✝ ✦</div>
+    <h1>복 음 암 기</h1>
+    <p>II. 복음 — 은혜 · 인간 · 하나님 · 예수 그리스도 · 믿음</p>
+  </header>
+
+  <!-- Mode tabs -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('read')">📖 전체보기</button>
+    <button class="mode-tab" onclick="switchMode('flashcard')">🃏 플래시카드</button>
+    <button class="mode-tab" onclick="switchMode('quiz')">✍️ 퀴즈</button>
+    <button class="mode-tab" onclick="switchMode('blank')">📝 빈칸채우기</button>
+  </div>
+
+  <!-- ======================== READ MODE ======================== -->
+  <div id="mode-read">
+
+    <div class="section-nav">
+      <button class="section-btn active" onclick="scrollToSection('sec-a')">가. 은혜</button>
+      <button class="section-btn" onclick="scrollToSection('sec-b')">나. 인간</button>
+      <button class="section-btn" onclick="scrollToSection('sec-c')">다. 하나님</button>
+      <button class="section-btn" onclick="scrollToSection('sec-d')">라. 예수 그리스도</button>
+      <button class="section-btn" onclick="scrollToSection('sec-e')">마. 믿음</button>
+    </div>
+
+    <!-- 가. 은혜 -->
+    <div class="section-card" id="sec-a">
+      <div class="section-title">가. 은혜</div>
+      <div class="section-subtitle">Grace — 구원의 선물</div>
+
+      <div class="point"><span class="point-num">1.</span>영생은 값없이 주시는 하나님의 선물입니다.</div>
+      <div class="point"><span class="point-num">2.</span>그러므로 영생은 돈이나 공로나 자격으로 얻는 것이 아닙니다.</div>
+
+      <div class="bible-verse">
+        "너희는 그 은혜에 의하여… 구원을 받았으니 이것은 너희에게서 난 것이 아니요 하나님의 선물이라. 행위에서 난 것이 아니니 이는 누구든지 자랑하지 못하게 함이라."
+        <span class="verse-ref">에베소서 2:8-9</span>
+      </div>
+
+      <div class="illustration">
+        <span class="illus-label">■ 예 화 — 햇빛, 공기, 물</span>
+        우리가 살면서 생명과 관계되는 가장 중요한 것은 값없이 다 선물로 받았습니다. 밝은 햇빛, 공기, 물은 값없이 다 선물로 거저 받았습니다. 이와 같이 영생도 하나님이 우리에게 값없이 다 선물로 주신다는 것입니다.
+      </div>
+
+      <div style="margin-top:16px; padding:14px 16px; background:rgba(201,168,76,0.08); border-radius:8px; font-size:13px; color:rgba(253,246,227,0.6); line-height:1.7;">
+        → <em>주제 전환:</em> 그렇다면 하나님은 영생을 왜 선물로 주셔야만 할까요? 이것은 성경이 인간에 관하여 하신 말씀을 잘 이해할 때 좀 더 분명히 알 수 있습니다.
+      </div>
+    </div>
+
+    <!-- 나. 인간 -->
+    <div class="section-card" id="sec-b">
+      <div class="section-title">나. 인간</div>
+      <div class="section-subtitle">Man — 죄인의 실상</div>
+
+      <div class="point"><span class="point-num">1.</span>인간은 죄인입니다.</div>
+      <div class="point"><span class="point-num">2.</span>그러므로 죄인은 자신을 구원할 수 없습니다.</div>
+
+      <div class="bible-verse">
+        "모든 사람이 죄를 범하였으매 하나님의 영광에 이르지 못하더니"
+        <span class="verse-ref">로마서 3:23</span>
+      </div>
+
+      <div class="illustration">
+        <span class="illus-label">■ 죄의 정의</span>
+        <strong style="color:var(--gold-light)">첫째,</strong> (강도, 살인, 도적질, 간음처럼) 하지 말아야 할 것을 하는 것이 죄이고<br><br>
+        <strong style="color:var(--gold-light)">둘째,</strong> (부모 공경, 이웃 사랑처럼) 해야 하는 것을 하지 않는 것도 역시 죄이며<br><br>
+        <strong style="color:var(--gold-light)">셋째,</strong> (교만, 탐심, 미움, 질투처럼) 나쁜 마음이나 나쁜 생각을 하는 것도 죄입니다.<br><br>
+        그러나, 무엇보다도 <strong style="color:#f0a0a0">하나님을 하나님으로 믿지 않는 것이 가장 큰 죄입니다.</strong>
+      </div>
+
+      <div class="illustration" style="margin-top:12px;">
+        <span class="illus-label">■ 예 화 — 하루 세 번의 죄</span>
+        하루에 단지 세 번만 죄를 짓는 사람은 걸어다니는 천사라 할 수 있습니다. 그러나 그런 천사와 같은 자라도 하루 세 번씩, 일 년이면 천 번 이상, 90평생을 산다면 9만 번 이상의 죄를 짓게 됩니다. 그래서 자신은 죄인이 아니라고 주장할 수 있는 사람은 단 한 사람도 없습니다.
+      </div>
+
+      <div style="margin-top:16px; padding:14px 16px; background:rgba(201,168,76,0.08); border-radius:8px; font-size:13px; color:rgba(253,246,227,0.6); line-height:1.7;">
+        → <em>주제 전환:</em> 그렇다면 이런 죄인이 어떻게 영생을 선물로 받을 수 있을까요? 이것은 성경이 하나님에 관하여 하신 말씀을 잘 이해할 때 좀 더 분명히 알 수 있습니다.
+      </div>
+    </div>
+
+    <!-- 다. 하나님 -->
+    <div class="section-card" id="sec-c">
+      <div class="section-title">다. 하나님</div>
+      <div class="section-subtitle">God — 자비와 의로움</div>
+
+      <div class="point"><span class="point-num">1.</span>하나님은 자비로우셔서 우리를 벌하시는 것을 원치 않으십니다.</div>
+      <div class="point"><span class="point-num">2.</span>하지만 하나님은 의로우시기 때문에 반드시 우리 죄를 벌하셔야만 합니다.</div>
+
+      <div class="bible-verse">
+        "…하나님은 사랑이심이라."
+        <span class="verse-ref">요한일서 4:8</span>
+      </div>
+      <div class="bible-verse" style="margin-top:8px;">
+        "…벌을 면제하지는 아니하고…보응하리라."
+        <span class="verse-ref">출애굽기 34:7</span>
+      </div>
+
+      <div class="illustration">
+        <span class="illus-label">■ 예 화 — 가르시아 장군</span>
+        전쟁 중인 러시아 제국에서 식량을 훔치는 사건이 발생했습니다. 가르시아 장군은 누구든지 식량을 훔치다 잡힌 자에게는 채찍질을 가하겠다고 선포했습니다. 그런데 잡힌 도둑은 바로 그의 어머니였습니다. 원칙대로 처벌하자니 어머니가 돌아가실 것 같고, 그냥 넘어가자니 군기가 서지 않을 것 같았습니다. 결국 그는 어머니 앞에서 겉옷을 벗고 말했습니다. <strong style="color:var(--gold-light)">"어머니 대신 나에게 채찍을 가하라!"</strong> — 이처럼 하나님은 자비와 의로움을 동시에 실현하셨습니다.
+      </div>
+
+      <div style="margin-top:16px; padding:14px 16px; background:rgba(201,168,76,0.08); border-radius:8px; font-size:13px; color:rgba(253,246,227,0.6); line-height:1.7;">
+        → <em>주제 전환:</em> 자비로우시고 의로우신 하나님은 우리의 죄 문제를 예수 그리스도 안에서 단번에 해결하셨습니다.
+      </div>
+    </div>
+
+    <!-- 라. 예수 그리스도 -->
+    <div class="section-card" id="sec-d">
+      <div class="section-title">라. 예수 그리스도</div>
+      <div class="section-subtitle">Jesus Christ — 대속과 부활</div>
+
+      <div class="point"><span class="point-num">1.</span>예수 그리스도는 참 하나님이신 동시에 참 인간이십니다.</div>
+      <div class="point"><span class="point-num">2.</span>예수 그리스도는 십자가에서 죽으심으로 우리의 모든 죗값을 대신 치르시고 부활하셨습니다.</div>
+
+      <div class="bible-verse">
+        "우리는 다 양 같아서 그릇 행하여 각기 제 길로 갔거늘 여호와께서는 우리 모두의 죄악을 그에게 담당시키셨도다."
+        <span class="verse-ref">이사야 53:6</span>
+      </div>
+
+      <div class="illustration">
+        <span class="illus-label">■ 예 화 — 죄를 기록한 책</span>
+        이 책이 제가 태어나서 지금까지 지은 모든 죄와 모든 생각, 모든 말, 모든 행위가 기록된 책이라 생각해 보십시오. 하나님은 저를 사랑하시기 때문에 저를 벌하시는 것을 원치 않으시지만, 동시에 의로우시기 때문에 반드시 제 죄를 벌하셔야 합니다. 이 문제를 해결하기 위해 하나님은 그의 사랑하시는 아들 예수 그리스도를 이 세상에 보내셨습니다. 하나님이 미워하시는 저의 모든 죄가 예수 그리스도께로 옮겨졌고, 십자가 위에서 <strong style="color:var(--gold-light)">"다 이루었다"</strong>고 말씀하셨습니다.
+      </div>
+
+      <div style="margin-top:16px; padding:14px 16px; background:rgba(201,168,76,0.08); border-radius:8px; font-size:13px; color:rgba(253,246,227,0.6); line-height:1.7;">
+        → <em>주제 전환:</em> 이 영생의 선물은 오직 예수 그리스도를 믿음으로 받습니다.
+      </div>
+    </div>
+
+    <!-- 마. 믿음 -->
+    <div class="section-card" id="sec-e">
+      <div class="section-title">마. 믿음</div>
+      <div class="section-subtitle">Faith — 구원받는 참 믿음</div>
+
+      <div class="point"><span class="point-num">1.</span>단순한 지식적 동의와 일시적, 현세적 믿음은 구원받는 믿음이 아닙니다.</div>
+      <div class="point"><span class="point-num">2.</span>구원받는 참 믿음은 우리의 구원을 위해서 오직 예수 그리스도만을 신뢰하는 것입니다.</div>
+
+      <div class="bible-verse">
+        "…주 예수를 믿으라. 그리하면 너와 네 집이 구원을 받으리라."
+        <span class="verse-ref">사도행전 16:31</span>
+      </div>
+
+      <div class="illustration">
+        <span class="illus-label">■ 예 화 — 의자</span>
+        의자가 여기 있다는 사실을 알고도 앉지 않는다면 그 의자가 무슨 소용이 있겠습니까? 이 의자를 예수님이라 가정해 보십시다. 예수 그리스도가 구원자란 사실을 머리로만 알고 신뢰하지 않는다면, 그것은 단순한 지식적 동의에 불과하므로 구원받는 믿음이 아닙니다. 또한 현세적 문제만 해결받으려 예수님께 부탁하면서도 자신은 예수님을 신뢰하지 않는다면, 그것도 구원받는 믿음이 아닙니다.<br><br>
+        성경이 가르치는 구원받는 참 믿음은 <strong style="color:var(--gold-light)">자신의 모든 문제를 가지고 자기 자신이 예수님을 온전히 신뢰하는 것</strong>입니다.
+      </div>
+
+      <div style="margin-top:16px; padding:14px 16px; background:rgba(201,168,76,0.08); border-radius:8px; font-size:13px; color:rgba(253,246,227,0.6); line-height:1.7;">
+        → <em>주제 전환:</em> 영생을 선물로 받고 천국에 들어가려면 신뢰의 대상을 자신의 선한 행위로부터 오직 예수 그리스도께로 옮기셔야만 합니다.
+      </div>
+    </div>
+
+  </div><!-- /mode-read -->
+
+  <!-- ======================== FLASHCARD MODE ======================== -->
+  <div id="mode-flashcard">
+
+    <div style="margin-bottom:12px;">
+      <div style="font-size:11px;letter-spacing:2px;color:rgba(253,246,227,0.4);margin-bottom:8px;">📂 단원 선택</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="fc-section-filters">
+        <button class="section-btn active" onclick="setFcFilter('all',this)">전체</button>
+        <button class="section-btn" onclick="setFcFilter('가. 은혜',this)">가. 은혜</button>
+        <button class="section-btn" onclick="setFcFilter('나. 인간',this)">나. 인간</button>
+        <button class="section-btn" onclick="setFcFilter('다. 하나님',this)">다. 하나님</button>
+        <button class="section-btn" onclick="setFcFilter('라. 예수 그리스도',this)">라. 예수</button>
+        <button class="section-btn" onclick="setFcFilter('마. 믿음',this)">마. 믿음</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <div style="font-size:11px;letter-spacing:2px;color:rgba(253,246,227,0.4);margin-bottom:8px;">🏷 유형 필터</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="section-btn active" id="fc-type-all" onclick="setFcType('all',this)">전체</button>
+        <button class="section-btn" onclick="setFcType('def',this)" style="color:#e8d08a;border-color:rgba(201,168,76,0.5)">📌 정의</button>
+        <button class="section-btn" onclick="setFcType('bible',this)" style="color:#f5b0b0;border-color:rgba(200,80,80,0.5)">✝ 성경</button>
+        <button class="section-btn" onclick="setFcType('story',this)" style="color:#9fd0f5;border-color:rgba(80,160,220,0.5)">💡 예화</button>
+        <button class="section-btn" onclick="setFcType('next',this)" style="color:#a0f0b0;border-color:rgba(100,200,120,0.5)">➡ 주제전환</button>
+      </div>
+    </div>
+
+    <div class="fc-progress">
+      <span id="fc-progress-text">1 / 20</span>
+      <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-fill" style="width:5%"></div></div>
+    </div>
+
+    <div class="flashcard-wrap" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
+        <div class="card-face card-front" id="fc-front">
+          <div class="card-category" id="fc-category"></div>
+          <div class="card-question" id="fc-question"></div>
+          <div class="card-hint">카드를 탭하여 정답 확인</div>
+        </div>
+        <div class="card-face card-back" id="fc-back">
+          <div class="card-category" id="fc-category-back"></div>
+          <div class="card-answer" id="fc-answer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-controls">
+      <button class="fc-btn fc-btn-prev" onclick="fcPrev()">◀ 이전</button>
+      <button class="fc-btn fc-btn-flip" onclick="flipCard()">뒤집기</button>
+      <button class="fc-btn fc-btn-next" onclick="fcNext()">다음 ▶</button>
+    </div>
+  </div>
+
+  <!-- ======================== QUIZ MODE ======================== -->
+  <div id="mode-quiz">
+    <div class="quiz-score" id="quiz-score-box" style="display:none">
+      <span class="quiz-score-num" id="quiz-score-num"></span>
+      <span>최종 점수</span>
+      <br><br>
+      <button class="fc-btn fc-btn-flip" style="margin:0 auto; display:block; width:200px; padding:14px;" onclick="startQuiz()">다시 풀기</button>
+    </div>
+
+    <div id="quiz-area">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <span style="font-size:13px; color:rgba(253,246,227,0.5); letter-spacing:1px;" id="quiz-num-label">문제 1 / 10</span>
+        <span style="font-size:13px; color:var(--gold);" id="quiz-correct-label">정답: 0</span>
+      </div>
+
+      <div class="quiz-question">
+        <span class="quiz-q-label" id="quiz-q-category"></span>
+        <div class="quiz-q-text" id="quiz-q-text"></div>
+      </div>
+
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="btn-next-q" id="btn-next-q" onclick="nextQuestion()">다음 문제 →</button>
+    </div>
+  </div>
+
+  <!-- ======================== BLANK FILL MODE ======================== -->
+  <div id="mode-blank">
+    <div style="margin-bottom:16px; text-align:center;">
+      <span style="font-size:13px; color:rgba(253,246,227,0.5); letter-spacing:1px;" id="blank-progress-text">문장 1 / 12</span>
+      <div class="fc-progress-bar" style="margin-top:8px;"><div class="fc-progress-fill" id="blank-fill" style="width:8%"></div></div>
+    </div>
+
+    <div class="section-card" id="blank-card">
+      <div class="section-title" id="blank-section-title"></div>
+      <div class="blank-sentence" id="blank-sentence"></div>
+    </div>
+
+    <div class="blank-result" id="blank-result"></div>
+
+    <div class="blank-controls">
+      <button class="blank-btn blank-btn-check" onclick="checkBlank()">확인</button>
+      <button class="blank-btn blank-btn-hint" onclick="showHint()">힌트</button>
+      <button class="blank-btn blank-btn-next" onclick="nextBlank()">다음 →</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<button class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ==================== DATA ====================
+// type: 'def'=정의, 'bible'=성경, 'story'=예화, 'next'=주제전환
+const flashcards = [
+
+  // ── 가. 은혜 ──────────────────────────────
+  {
+    cat:'가. 은혜', type:'def', typeLabel:'📌 정의',
+    q:'「은혜」 단원의 두 가지 핵심 명제는 무엇입니까?',
+    a:'① 영생은 값없이 주시는 하나님의 선물입니다.\n② 그러므로 영생은 돈이나 공로나 자격으로 얻는 것이 아닙니다.'
+  },
+  {
+    cat:'가. 은혜', type:'bible', typeLabel:'✝ 성경',
+    q:'에베소서 2:8-9을 암송하세요.',
+    a:'"너희는 그 은혜에 의하여 믿음으로 말미암아 구원을 받았으니 이것은 너희에게서 난 것이 아니요 하나님의 선물이라. 행위에서 난 것이 아니니 이는 누구든지 자랑하지 못하게 함이라." (엡 2:8-9)'
+  },
+  {
+    cat:'가. 은혜', type:'story', typeLabel:'💡 예화',
+    q:'「햇빛·공기·물」 예화의 핵심 메시지는?',
+    a:'우리가 살면서 생명과 관계된 가장 중요한 것(햇빛, 공기, 물)은 모두 값없이 선물로 받았습니다. 이와 같이 영생도 하나님이 우리에게 값없이 선물로 주신다는 것입니다.'
+  },
+  {
+    cat:'가. 은혜', type:'next', typeLabel:'➡ 주제전환',
+    q:'「은혜」에서 「인간」으로 넘어가는 주제 전환 문장은?',
+    a:'"그렇다면 하나님은 영생을 왜 선물로 주셔야만 할까요? 이것은 성경이 인간에 관하여 하신 말씀을 잘 이해할 때 좀 더 분명히 알 수 있습니다."'
+  },
+
+  // ── 나. 인간 ──────────────────────────────
+  {
+    cat:'나. 인간', type:'def', typeLabel:'📌 정의',
+    q:'「인간」 단원의 두 가지 핵심 명제는 무엇입니까?',
+    a:'① 인간은 죄인입니다.\n② 그러므로 죄인은 자신을 구원할 수 없습니다.'
+  },
+  {
+    cat:'나. 인간', type:'def', typeLabel:'📌 정의',
+    q:'성경이 말하는 죄의 세 가지 정의와 가장 큰 죄는?',
+    a:'① 하지 말아야 할 것을 하는 것(강도·살인·간음 등)\n② 해야 하는 것을 하지 않는 것(부모 공경·이웃 사랑 등)\n③ 나쁜 마음이나 생각(교만·탐심·미움·질투)\n\n그러나 무엇보다도 하나님을 하나님으로 믿지 않는 것이 가장 큰 죄입니다.'
+  },
+  {
+    cat:'나. 인간', type:'bible', typeLabel:'✝ 성경',
+    q:'로마서 3:23을 암송하세요.',
+    a:'"모든 사람이 죄를 범하였으매 하나님의 영광에 이르지 못하더니" (롬 3:23)'
+  },
+  {
+    cat:'나. 인간', type:'story', typeLabel:'💡 예화',
+    q:'「하루 세 번의 죄」 예화의 결론은?',
+    a:'하루에 단 세 번만 죄를 짓는 사람도 일 년이면 천 번 이상, 90평생이면 9만 번 이상의 죄를 짓습니다. 따라서 자신은 죄인이 아니라고 주장할 수 있는 사람은 단 한 사람도 없습니다.'
+  },
+  {
+    cat:'나. 인간', type:'next', typeLabel:'➡ 주제전환',
+    q:'「인간」에서 「하나님」으로 넘어가는 주제 전환 문장은?',
+    a:'"그렇다면 이런 죄인이 어떻게 영생을 선물로 받을 수 있을까요? 이것은 성경이 하나님에 관하여 하신 말씀을 잘 이해할 때 좀 더 분명히 알 수 있습니다."'
+  },
+
+  // ── 다. 하나님 ──────────────────────────────
+  {
+    cat:'다. 하나님', type:'def', typeLabel:'📌 정의',
+    q:'「하나님」 단원의 두 가지 핵심 명제는?',
+    a:'① 하나님은 자비로우셔서 우리를 벌하시는 것을 원치 않으십니다.\n② 하지만 하나님은 의로우시기 때문에 반드시 우리 죄를 벌하셔야만 합니다.'
+  },
+  {
+    cat:'다. 하나님', type:'bible', typeLabel:'✝ 성경',
+    q:'하나님의 자비(사랑)와 의로움(공의)을 각각 뒷받침하는 성경 구절은?',
+    a:'• 자비: "…하나님은 사랑이심이라." (요일 4:8)\n• 의로움: "…벌을 면제하지는 아니하고…보응하리라." (출 34:7)'
+  },
+  {
+    cat:'다. 하나님', type:'story', typeLabel:'💡 예화',
+    q:'「가르시아 장군」 예화의 내용과 핵심 교훈은?',
+    a:'전쟁 중 식량 절도범이 가르시아 장군의 어머니임이 밝혀졌습니다. 장군은 어머니 대신 자신이 채찍을 맞겠다고 선포했습니다.\n\n교훈: 자비(어머니를 사랑함)와 의로움(죄는 반드시 처벌됨)을 동시에 실현한 것처럼, 하나님도 예수 그리스도를 통해 사랑과 공의를 동시에 이루셨습니다.'
+  },
+  {
+    cat:'다. 하나님', type:'next', typeLabel:'➡ 주제전환',
+    q:'「하나님」에서 「예수 그리스도」로 넘어가는 주제 전환 문장은?',
+    a:'"자비로우시고 의로우신 하나님은 우리의 죄 문제를 예수 그리스도 안에서 단번에 해결하셨습니다."'
+  },
+
+  // ── 라. 예수 그리스도 ──────────────────────────────
+  {
+    cat:'라. 예수 그리스도', type:'def', typeLabel:'📌 정의',
+    q:'「예수 그리스도」 단원의 두 가지 핵심 명제는?',
+    a:'① 예수 그리스도는 참 하나님이신 동시에 참 인간이십니다.\n② 예수 그리스도는 십자가에서 죽으심으로 우리의 모든 죗값을 대신 치르시고 부활하셨습니다.'
+  },
+  {
+    cat:'라. 예수 그리스도', type:'bible', typeLabel:'✝ 성경',
+    q:'이사야 53:6을 암송하세요.',
+    a:'"우리는 다 양 같아서 그릇 행하여 각기 제 길로 갔거늘 여호와께서는 우리 모두의 죄악을 그에게 담당시키셨도다." (사 53:6)'
+  },
+  {
+    cat:'라. 예수 그리스도', type:'story', typeLabel:'💡 예화',
+    q:'「죄를 기록한 책」 예화의 핵심 내용은?',
+    a:'내 모든 죄가 기록된 책이 하나님 앞에 펼쳐집니다. 하나님은 나를 사랑하시기에 벌하시길 원치 않지만, 의로우시기에 반드시 벌하셔야 합니다. 이 문제 해결을 위해 아들 예수 그리스도를 보내셨고, 나의 모든 죄가 예수님께 옮겨졌습니다(사 53:6). 십자가에서 "다 이루었다"고 선언하시며 죗값을 완전히 치르셨습니다.'
+  },
+  {
+    cat:'라. 예수 그리스도', type:'next', typeLabel:'➡ 주제전환',
+    q:'「예수 그리스도」에서 「믿음」으로 넘어가는 주제 전환 문장은?',
+    a:'"이 영생의 선물은 오직 예수 그리스도를 믿음으로 받습니다. 그러나 중요한 사실은…"'
+  },
+
+  // ── 마. 믿음 ──────────────────────────────
+  {
+    cat:'마. 믿음', type:'def', typeLabel:'📌 정의',
+    q:'「믿음」 단원의 두 가지 핵심 명제는?',
+    a:'① 단순한 지식적 동의와 일시적·현세적 믿음은 구원받는 믿음이 아닙니다.\n② 구원받는 참 믿음은 우리의 구원을 위해서 오직 예수 그리스도만을 신뢰하는 것입니다.'
+  },
+  {
+    cat:'마. 믿음', type:'bible', typeLabel:'✝ 성경',
+    q:'사도행전 16:31을 암송하세요.',
+    a:'"주 예수를 믿으라. 그리하면 너와 네 집이 구원을 받으리라." (행 16:31)'
+  },
+  {
+    cat:'마. 믿음', type:'story', typeLabel:'💡 예화',
+    q:'「의자」 예화에서 세 가지 상황과 참 믿음의 결론은?',
+    a:'① 의자가 있다는 것만 아는 것 → 지식적 동의 (구원 ✗)\n② 의자 옆에 서서 짐만 올려놓는 것 → 현세적·일시적 믿음 (구원 ✗)\n③ 자신이 직접 의자에 앉는 것 → 참 믿음 (구원 ✓)\n\n결론: 구원받는 참 믿음은 자신의 모든 문제를 가지고 자기 자신이 예수님을 온전히 신뢰하는 것입니다.'
+  },
+  {
+    cat:'마. 믿음', type:'next', typeLabel:'➡ 주제전환',
+    q:'「믿음」 단원의 최종 주제 전환(결론) 문장은?',
+    a:'"영생을 선물로 받고 천국에 들어가려면 신뢰의 대상을 자신의 선한 행위로부터 오직 예수 그리스도께로 옮기셔야만 합니다."'
+  },
+];
+
+const quizData = [
+  { cat:'가. 은혜', q:'엡 2:8-9에서 영생은 무엇이라고 합니까?', correct:'하나님의 선물', options:['우리의 공로','하나님의 선물','열심히 기도한 결과','선행의 보상'] },
+  { cat:'나. 인간', q:'로마서 3:23에서 죄를 짓지 않은 사람은?', correct:'단 한 사람도 없다', options:['믿음 있는 사람','단 한 사람도 없다','구약의 선지자','어린아이'] },
+  { cat:'나. 인간', q:'성경에서 가장 큰 죄는 무엇입니까?', correct:'하나님을 하나님으로 믿지 않는 것', options:['살인','거짓말','하나님을 하나님으로 믿지 않는 것','부모를 공경하지 않는 것'] },
+  { cat:'다. 하나님', q:'가르시아 장군 예화에서 장군이 택한 방법은?', correct:'어머니 대신 자신이 채찍을 맞음', options:['어머니를 용서해 처벌 면제','어머니 대신 자신이 채찍을 맞음','다른 군인에게 처벌을 대신 시킴','법을 바꿔 처벌을 없앰'] },
+  { cat:'라. 예수 그리스도', q:'사 53:6에서 우리의 죄를 누구에게 담당시키셨습니까?', correct:'예수 그리스도', options:['모세','다윗','예수 그리스도','제사장'] },
+  { cat:'라. 예수 그리스도', q:'십자가에서 예수님이 하신 말씀은?', correct:'"다 이루었다"', options:['"나를 기억하라"','"다 이루었다"','"용서받았다"','"아버지께로 가노라"'] },
+  { cat:'마. 믿음', q:'행 16:31에서 구원받으려면 어떻게 해야 합니까?', correct:'주 예수를 믿으라', options:['매일 기도하라','선행을 많이 하라','주 예수를 믿으라','교회에 열심히 다니라'] },
+  { cat:'마. 믿음', q:'의자 예화에서 구원받는 참 믿음은?', correct:'자기 자신이 예수님을 온전히 신뢰하는 것', options:['의자가 있다는 사실을 아는 것','의자 옆에 서서 문제를 의자에 올려놓는 것','자기 자신이 예수님을 온전히 신뢰하는 것','의자에 대해 공부하는 것'] },
+  { cat:'전체 흐름', q:'복음 제시의 다섯 주제 중 세 번째는?', correct:'다. 하나님', options:['나. 인간','다. 하나님','라. 예수 그리스도','마. 믿음'] },
+  { cat:'전체 흐름', q:'신뢰의 대상을 무엇에서 무엇으로 옮겨야 합니까?', correct:'선한 행위에서 오직 예수 그리스도께로', options:['교회에서 가정으로','선한 행위에서 오직 예수 그리스도께로','기도에서 헌금으로','구약에서 신약으로'] },
+];
+
+const blankData = [
+  { section:'가. 은혜', text:'영생은 <blank>값없이 주시는</blank> 하나님의 선물입니다.', blanks:['값없이 주시는'], answers:['값없이 주시는'] },
+  { section:'가. 은혜', text:'영생은 <blank>돈이나 공로나 자격</blank>으로 얻는 것이 아닙니다.', blanks:['돈이나 공로나 자격'], answers:['돈이나 공로나 자격'] },
+  { section:'가. 은혜', text:'"너희는 그 은혜에 의하여 구원을 받았으니 이것은 <blank>하나님의 선물</blank>이라. <blank>행위에서 난 것이 아니니</blank> 이는 누구든지 자랑하지 못하게 함이라." (엡 2:8-9)', blanks:['하나님의 선물','행위에서 난 것이 아니니'], answers:['하나님의 선물','행위에서 난 것이 아니니'] },
+  { section:'나. 인간', text:'"모든 사람이 <blank>죄를 범하였으매</blank> 하나님의 영광에 <blank>이르지 못하더니</blank>" (롬 3:23)', blanks:['죄를 범하였으매','이르지 못하더니'], answers:['죄를 범하였으매','이르지 못하더니'] },
+  { section:'나. 인간', text:'무엇보다도 <blank>하나님을 하나님으로 믿지 않는 것</blank>이 가장 큰 죄입니다.', blanks:['하나님을 하나님으로 믿지 않는 것'], answers:['하나님을 하나님으로 믿지 않는 것'] },
+  { section:'나. 인간', text:'하루 세 번씩, 일 년이면 <blank>천 번</blank> 이상, 90평생을 산다면 <blank>9만 번</blank> 이상의 죄를 짓게 됩니다.', blanks:['천 번','9만 번'], answers:['천 번','9만 번'] },
+  { section:'다. 하나님', text:'하나님은 <blank>자비로우셔서</blank> 우리를 벌하시는 것을 원치 않으시지만, <blank>의로우시기 때문에</blank> 반드시 우리 죄를 벌하셔야만 합니다.', blanks:['자비로우셔서','의로우시기 때문에'], answers:['자비로우셔서','의로우시기 때문에'] },
+  { section:'라. 예수 그리스도', text:'"여호와께서는 우리 모두의 <blank>죄악</blank>을 그에게 <blank>담당시키셨도다</blank>." (사 53:6)', blanks:['죄악','담당시키셨도다'], answers:['죄악','담당시키셨도다'] },
+  { section:'라. 예수 그리스도', text:'십자가 위에서 우리의 모든 죗값이 다 치러졌을 때 예수 그리스도께서는 <blank>"다 이루었다"</blank>라고 말씀하셨습니다.', blanks:['"다 이루었다"'], answers:['"다 이루었다"'] },
+  { section:'마. 믿음', text:'"<blank>주 예수를 믿으라</blank>. 그리하면 <blank>너와 네 집이 구원을 받으리라</blank>." (행 16:31)', blanks:['주 예수를 믿으라','너와 네 집이 구원을 받으리라'], answers:['주 예수를 믿으라','너와 네 집이 구원을 받으리라'] },
+  { section:'마. 믿음', text:'단순한 <blank>지식적 동의</blank>와 <blank>일시적, 현세적</blank> 믿음은 구원받는 믿음이 아닙니다.', blanks:['지식적 동의','일시적, 현세적'], answers:['지식적 동의','일시적, 현세적'] },
+  { section:'마. 믿음', text:'구원받는 참 믿음은 우리의 구원을 위해서 <blank>오직 예수 그리스도만을 신뢰하는 것</blank>입니다.', blanks:['오직 예수 그리스도만을 신뢰하는 것'], answers:['오직 예수 그리스도만을 신뢰하는 것'] },
+];
+
+// ==================== FILTER STATE ====================
+let fcSectionFilter = 'all';
+let fcTypeFilter = 'all';
+let fcFilteredList = [...Array(flashcards.length).keys()]; // indices
+
+function buildFilteredList() {
+  fcFilteredList = flashcards.reduce((acc, card, i) => {
+    const matchSec = fcSectionFilter === 'all' || card.cat === fcSectionFilter;
+    const matchType = fcTypeFilter === 'all' || card.type === fcTypeFilter;
+    if (matchSec && matchType) acc.push(i);
+    return acc;
+  }, []);
+  if (fcFilteredList.length === 0) fcFilteredList = [0]; // fallback
+}
+
+function setFcFilter(section, btn) {
+  fcSectionFilter = section;
+  document.querySelectorAll('#fc-section-filters .section-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildFilteredList();
+  fcLocalIdx = 0;
+  renderFlashcardByFilter();
+}
+
+function setFcType(type, btn) {
+  fcTypeFilter = type;
+  btn.closest('div').querySelectorAll('.section-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildFilteredList();
+  fcLocalIdx = 0;
+  renderFlashcardByFilter();
+}
+
+function renderFlashcardByFilter() {
+  const realIdx = fcFilteredList[fcLocalIdx];
+  fcIdx = realIdx;
+  renderFlashcard();
+  // update progress with filtered count
+  document.getElementById('fc-progress-text').textContent = (fcLocalIdx+1) + ' / ' + fcFilteredList.length;
+  document.getElementById('fc-fill').style.width = ((fcLocalIdx+1)/fcFilteredList.length*100) + '%';
+}
+
+// ==================== STATE ====================
+let currentMode = 'read';
+let fcIdx = 0;
+let fcFlipped = false;
+let quizIdx = 0;
+let quizCorrect = 0;
+let quizAnswered = false;
+let quizOrder = [];
+let blankIdx = 0;
+
+// ==================== MODE SWITCH ====================
+function switchMode(mode) {
+  currentMode = mode;
+  ['read','flashcard','quiz','blank'].forEach(m => {
+    document.getElementById('mode-'+m).style.display = 'none';
+  });
+  document.getElementById('mode-'+mode).style.display = 'block';
+  document.querySelectorAll('.mode-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['read','flashcard','quiz','blank'][i] === mode);
+  });
+  if (mode === 'flashcard') { buildFilteredList(); fcLocalIdx=0; renderFlashcardByFilter(); }
+  if (mode === 'quiz') startQuiz();
+  if (mode === 'blank') renderBlank();
+}
+
+// ==================== FLASHCARD ====================
+function renderFlashcard() {
+  const card = flashcards[fcIdx];
+
+  // type color map
+  const typeColors = {
+    def:   { bg:'rgba(201,168,76,0.18)',  border:'rgba(201,168,76,0.6)',  color:'#e8d08a' },
+    bible: { bg:'rgba(139,26,26,0.22)',   border:'rgba(200,80,80,0.6)',   color:'#f5b0b0' },
+    story: { bg:'rgba(40,100,160,0.22)',  border:'rgba(80,160,220,0.6)',  color:'#9fd0f5' },
+    next:  { bg:'rgba(60,140,80,0.22)',   border:'rgba(100,200,120,0.6)', color:'#a0f0b0' },
+  };
+  const tc = typeColors[card.type] || typeColors.def;
+  const badge = (label) => `<span style="margin-left:10px;padding:3px 10px;border-radius:20px;background:${tc.bg};border:1px solid ${tc.border};color:${tc.color};font-size:11px;letter-spacing:1px;">${label}</span>`;
+
+  document.getElementById('fc-category').innerHTML =
+    `<span style="font-size:11px;letter-spacing:2px;color:rgba(253,246,227,0.45)">${card.cat}</span>${badge(card.typeLabel)}`;
+  document.getElementById('fc-category-back').innerHTML =
+    `<span style="font-size:11px;letter-spacing:2px;color:rgba(253,246,227,0.45)">${card.cat}</span>${badge('✅ 정답')}`;
+
+  document.getElementById('fc-question').textContent = card.q;
+  document.getElementById('fc-answer').innerHTML = card.a.replace(/\n/g, '<br>');
+
+  document.getElementById('fc-progress-text').textContent = (fcIdx+1) + ' / ' + flashcards.length;
+  document.getElementById('fc-fill').style.width = ((fcIdx+1)/flashcards.length*100) + '%';
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  fcFlipped = false;
+}
+
+function flipCard() {
+  const fc = document.getElementById('flashcard');
+  fcFlipped = !fcFlipped;
+  fc.classList.toggle('flipped', fcFlipped);
+}
+
+let fcLocalIdx = 0;
+
+function fcNext() {
+  fcLocalIdx = (fcLocalIdx+1) % fcFilteredList.length;
+  renderFlashcardByFilter();
+}
+
+function fcPrev() {
+  fcLocalIdx = (fcLocalIdx-1+fcFilteredList.length) % fcFilteredList.length;
+  renderFlashcardByFilter();
+}
+
+// ==================== QUIZ ====================
+function startQuiz() {
+  quizIdx = 0;
+  quizCorrect = 0;
+  quizAnswered = false;
+  quizOrder = [...quizData].sort(()=>Math.random()-0.5);
+  document.getElementById('quiz-score-box').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizOrder[quizIdx];
+  document.getElementById('quiz-num-label').textContent = `문제 ${quizIdx+1} / ${quizOrder.length}`;
+  document.getElementById('quiz-correct-label').textContent = `정답: ${quizCorrect}`;
+  document.getElementById('quiz-q-category').textContent = q.cat;
+  document.getElementById('quiz-q-text').textContent = q.q;
+  quizAnswered = false;
+
+  const opts = [...q.options].sort(()=>Math.random()-0.5);
+  const optsDiv = document.getElementById('quiz-options');
+  optsDiv.innerHTML = '';
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.onclick = () => answerQuiz(opt, q.correct, btn);
+    optsDiv.appendChild(btn);
+  });
+
+  document.getElementById('quiz-feedback').className = 'quiz-feedback';
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('btn-next-q').style.display = 'none';
+}
+
+function answerQuiz(selected, correct, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const all = document.querySelectorAll('.quiz-option');
+  all.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('quiz-feedback');
+  if (selected === correct) {
+    quizCorrect++;
+    btn.classList.add('correct');
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = '✓ 정답입니다!';
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'quiz-feedback wrong';
+    fb.textContent = `✗ 틀렸습니다. 정답: ${correct}`;
+  }
+  document.getElementById('quiz-correct-label').textContent = `정답: ${quizCorrect}`;
+  document.getElementById('btn-next-q').style.display = 'block';
+}
+
+function nextQuestion() {
+  quizIdx++;
+  if (quizIdx >= quizOrder.length) {
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('quiz-score-box').style.display = 'block';
+    document.getElementById('quiz-score-num').textContent = `${quizCorrect} / ${quizOrder.length}`;
+  } else {
+    renderQuestion();
+  }
+}
+
+// ==================== BLANK FILL ====================
+function renderBlank() {
+  const item = blankData[blankIdx];
+  document.getElementById('blank-section-title').textContent = item.section;
+  document.getElementById('blank-progress-text').textContent = `문장 ${blankIdx+1} / ${blankData.length}`;
+  document.getElementById('blank-fill').style.width = ((blankIdx+1)/blankData.length*100) + '%';
+
+  // Replace <blank>...</blank> with input fields
+  let html = item.text;
+  let blankIdx2 = 0;
+  html = html.replace(/<blank>(.*?)<\/blank>/g, (match, content) => {
+    const len = Math.max(content.length * 16 + 20, 80);
+    return `<input class="blank-input" id="blank-inp-${blankIdx2++}" type="text" style="width:${len}px" placeholder="?">`;
+  });
+  document.getElementById('blank-sentence').innerHTML = html;
+
+  const result = document.getElementById('blank-result');
+  result.style.display = 'none';
+  result.className = 'blank-result';
+  result.textContent = '';
+}
+
+function checkBlank() {
+  const item = blankData[blankIdx];
+  let allCorrect = true;
+  item.answers.forEach((ans, i) => {
+    const inp = document.getElementById('blank-inp-'+i);
+    if (!inp) return;
+    const val = inp.value.trim();
+    if (val === ans || val === ans.replace(/"/g,'')) {
+      inp.classList.remove('wrong'); inp.classList.add('correct');
+    } else {
+      inp.classList.remove('correct'); inp.classList.add('wrong');
+      allCorrect = false;
+    }
+  });
+  const result = document.getElementById('blank-result');
+  if (allCorrect) {
+    result.style.display = 'block';
+    result.style.background = 'rgba(40,100,40,0.2)';
+    result.style.border = '1px solid rgba(76,175,80,0.4)';
+    result.style.color = '#a8f0a8';
+    result.textContent = '✓ 모두 정답입니다!';
+  } else {
+    result.style.display = 'block';
+    result.style.background = 'rgba(139,26,26,0.2)';
+    result.style.border = '1px solid rgba(139,26,26,0.4)';
+    result.style.color = '#f0a0a0';
+    result.textContent = '✗ 틀린 빈칸이 있습니다. 다시 확인해 보세요.';
+  }
+}
+
+function showHint() {
+  const item = blankData[blankIdx];
+  item.answers.forEach((ans, i) => {
+    const inp = document.getElementById('blank-inp-'+i);
+    if (!inp) return;
+    // Show first 2 chars as hint
+    const hint = ans.substring(0, Math.max(2, Math.floor(ans.length/3)));
+    inp.placeholder = hint + '…';
+  });
+}
+
+function nextBlank() {
+  blankIdx = (blankIdx+1) % blankData.length;
+  renderBlank();
+}
+
+// ==================== READ NAV ====================
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior:'smooth', block:'start' });
+  document.querySelectorAll('.section-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// init
+switchMode('read');
+
+
+// ==================== TOUCH SWIPE FOR FLASHCARD ====================
+(function() {
+  let startX = 0, startY = 0, isDragging = false;
+  const wrap = document.querySelector('.flashcard-wrap');
+  if (!wrap) return;
+
+  wrap.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    isDragging = false;
+  }, { passive: true });
+
+  wrap.addEventListener('touchmove', e => {
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+      isDragging = true;
+      // visual feedback
+      const fc = document.getElementById('flashcard');
+      if (fc) fc.style.transform = `rotateY(${fcFlipped?180:0}deg) translateX(${dx * 0.3}px)`;
+    }
+  }, { passive: true });
+
+  wrap.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    const fc = document.getElementById('flashcard');
+    if (fc) fc.style.transform = '';
+
+    if (isDragging) {
+      if (dx < -50) fcNext();
+      else if (dx > 50) fcPrev();
+    } else {
+      // tap = flip
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) flipCard();
+    }
+    isDragging = false;
+  }, { passive: true });
+})();
+
+
+// ==================== PWA SERVICE WORKER ====================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// ==================== INSTALL PROMPT ====================
+let deferredPrompt = null;
+const installBanner = document.getElementById('install-banner');
+const installBtn = document.getElementById('install-btn');
+const installDismiss = document.getElementById('install-dismiss');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBanner) installBanner.style.display = 'flex';
+});
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (installBanner) installBanner.style.display = 'none';
+  });
+}
+
+if (installDismiss) {
+  installDismiss.addEventListener('click', () => {
+    if (installBanner) installBanner.style.display = 'none';
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  if (installBanner) installBanner.style.display = 'none';
+  deferredPrompt = null;
+});
+
+</script>
+
+<style>
+/* ===== PWA / MOBILE EXTRA ===== */
+
+/* Safe area insets for notch phones */
+body { padding-bottom: env(safe-area-inset-bottom); }
+
+.container { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+
+/* Prevent text selection during card swipe */
+.flashcard-wrap { user-select: none; -webkit-user-select: none; }
+
+/* Touch-friendly tap targets */
+.mode-tab { min-height: 44px; }
+.fc-btn   { min-height: 48px; }
+.quiz-option { min-height: 52px; }
+.blank-btn   { min-height: 48px; }
+.section-btn { min-height: 36px; }
+
+/* Remove tap highlight on mobile */
+* { -webkit-tap-highlight-color: transparent; }
+
+/* Bottom nav bar height spacer when installed as PWA */
+@media (display-mode: standalone) {
+  .mode-tabs { position: sticky; top: 0; z-index: 90;
+    background: rgba(26,18,8,0.97);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 0; border-left:none; border-right:none; border-top:none;
+    margin: -20px -16px 24px; padding: 8px 12px; border-bottom: 1px solid rgba(201,168,76,0.2); }
+  header { padding-top: 24px; }
+}
+
+/* Swipe animation hint */
+.flashcard-wrap::after {
+  content: '';
+  position: absolute; inset: 0; border-radius: 16px;
+  pointer-events: none;
+}
+
+/* Larger answer text on small screens */
+@media (max-width: 360px) {
+  .card-answer { font-size: 13px; }
+  .card-question { font-size: 15px; }
+}
+</style>
+
+<!-- PWA Install Banner -->
+<div id="install-banner" style="
+  display:none; position:fixed; bottom:0; left:0; right:0; z-index:999;
+  background:linear-gradient(135deg,#1e1508,#2d1f0e);
+  border-top:1px solid rgba(201,168,76,0.5);
+  padding:16px 20px; align-items:center; gap:14px;
+  box-shadow:0 -4px 24px rgba(0,0,0,0.5);">
+  <div style="flex:1">
+    <div style="font-family:'Nanum Myeongjo',serif;font-weight:800;color:#e8d08a;font-size:15px;">✝ 복음 암기 앱 설치</div>
+    <div style="font-size:12px;color:rgba(253,246,227,0.6);margin-top:3px;">홈 화면에 추가하면 오프라인에서도 사용 가능합니다</div>
+  </div>
+  <button id="install-btn" style="
+    padding:10px 18px; background:linear-gradient(135deg,#c9a84c,#a07830);
+    border:none; border-radius:8px; color:#1a1208; font-weight:700;
+    font-family:'Nanum Gothic',sans-serif; font-size:13px; cursor:pointer; white-space:nowrap;">
+    설치하기
+  </button>
+  <button id="install-dismiss" style="
+    padding:10px; background:transparent; border:none;
+    color:rgba(253,246,227,0.4); font-size:20px; cursor:pointer; line-height:1;">
+    ✕
+  </button>
+</div>
+
+</body>
+</html>
